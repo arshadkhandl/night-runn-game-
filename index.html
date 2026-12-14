@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#080b12">
+  <title>NIGHTRUN | Open World Racing</title>
+</head>
+<body>
+  <div id="app">
+    <div id="loading-screen">
+      <div class="loading-logo">NIGHTRUN</div>
+      <div class="loading-subtitle">OPEN WORLD STREET RACING</div>
+      <div class="loading-track"><div id="loading-bar"></div></div>
+      <div id="loading-status">BUILDING CITY...</div>
+    </div>
+
+    <div class="topbar">
+      <div class="brand">NIGHTRUN<span>™</span></div>
+      <div class="topbar-right">
+        <div id="time-label">NIGHT</div>
+        <button id="camera-btn" class="top-icon" aria-label="Change camera">◎</button>
+        <button id="reset-car" class="top-icon" aria-label="Reset car">↺</button>
+        <button id="settings-open" class="top-icon" aria-label="Settings">⚙</button>
+        <button id="menu-open" class="top-icon" aria-label="Menu">☰</button>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="speed-panel">
+        <div class="speed-number"><span id="speed">0</span><small>KM/H</small></div>
+        <div class="gear">GEAR <span id="gear">N</span></div>
+      </div>
+      <div class="drive-panel">
+        <div id="drive-state">FREE ROAM</div>
+        <div class="nitro-label">NITRO</div>
+        <div class="nitro-track"><div id="nitro-fill"></div></div>
+        <div id="nitro-value">100%</div>
+      </div>
+    </div>
+
+    <canvas id="minimap" width="160" height="160"></canvas>
+    <div id="score-panel">SCORE <b id="score">0</b><div id="drift-score"></div></div>
+    <div id="race-panel" hidden><div id="race-time">0:00.00</div><div id="race-info"></div></div>
+    <div id="banner"></div>
+    <div id="toast"></div>
+
+    <div class="controls-help">
+      W A S D / ARROWS — DRIVE<br>
+      SPACE — DRIFT<br>
+      SHIFT — NITRO<br>
+      C — CAMERA • R — RESET CAR<br>
+      ESC — MENU<br>
+      MOUSE DRAG — LOOK AROUND
+    </div>
+
+    <div class="mobile-controls" id="mobile-controls">
+      <div class="steering-area custom-control" id="steering-area">
+        <div class="steering-wheel" id="steering-wheel">
+          <div class="wheel-spoke wheel-spoke-top"></div>
+          <div class="wheel-spoke wheel-spoke-left"></div>
+          <div class="wheel-spoke wheel-spoke-right"></div>
+          <div class="wheel-center"></div>
+          <div class="wheel-logo">NR</div>
+        </div>
+        <div class="steering-label" id="steering-label">STEERING</div>
+        <div class="legacy-steering">
+          <button id="left-btn">◀</button>
+          <button id="right-btn">▶</button>
+        </div>
+      </div>
+
+      <div class="mobile-actions">
+        <div class="pedal-group">
+          <button id="brake-btn" class="race-pedal brake-pedal custom-control">
+            <span class="pedal-icon">Ⅱ</span><span class="pedal-label">BRAKE</span>
+          </button>
+          <button id="gas-btn" class="race-pedal gas-pedal custom-control">
+            <span class="pedal-icon">▲</span><span class="pedal-label">ACCELERATE</span>
+          </button>
+        </div>
+        <div class="action-group">
+          <button id="drift-btn" class="action-control custom-control">DRIFT</button>
+          <button id="nitro-btn" class="nitro-control custom-control">
+            <span class="nitro-symbol">⚡</span><span>NITRO</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="menu" class="overlay">
+      <div class="card">
+        <h1>NIGHTRUN</h1>
+        <p class="tag">Pick a race or cruise the city</p>
+        <div id="track-list"></div>
+        <button id="free-roam" class="settings-button primary">FREE ROAM</button>
+        <div class="swatches" role="group" aria-label="Car colour">
+          <button class="swatch" data-color="#087dbb" style="--c:#087dbb" aria-label="Blue"></button>
+          <button class="swatch" data-color="#f2b705" style="--c:#f2b705" aria-label="Yellow"></button>
+          <button class="swatch" data-color="#7c3aed" style="--c:#7c3aed" aria-label="Purple"></button>
+          <button class="swatch" data-color="#14a44d" style="--c:#14a44d" aria-label="Green"></button>
+          <button class="swatch" data-color="#e8edf2" style="--c:#e8edf2" aria-label="White"></button>
+        </div>
+        <p class="tag">Best score: <b id="best-score">0</b></p>
+      </div>
+    </div>
+
+    <div id="result" class="overlay">
+      <div class="card">
+        <h1 id="result-title"></h1>
+        <div id="result-time"></div>
+        <p class="tag" id="result-best"></p>
+        <button id="retry" class="settings-button primary">RACE AGAIN</button>
+        <button id="to-menu" class="settings-button">MENU</button>
+      </div>
+    </div>
+
+    <div id="settings-panel" class="settings-overlay">
+      <div class="settings-window">
+        <div class="settings-header">
+          <div>
+            <div class="settings-title">GAME SETTINGS</div>
+            <div class="settings-subtitle">CUSTOMIZE YOUR EXPERIENCE</div>
+          </div>
+          <button id="settings-close" class="settings-close">✕</button>
+        </div>
+
+        <div class="settings-content">
+          <section class="settings-section">
+            <h3>SOUND &amp; GRAPHICS</h3>
+            <label class="setting-label" for="sound">Sound</label>
+            <select id="sound"><option value="on">On</option><option value="off">Off</option></select>
+            <label class="setting-label" for="quality">Graphics Quality</label>
+            <select id="quality"><option value="high">High</option><option value="low">Low (smoother on old phones)</option></select>
+          </section>
+
+          <section class="settings-section">
+            <h3>CAMERA</h3>
+            <label class="setting-label">Camera Sensitivity <span id="camera-sensitivity-value">1.0</span></label>
+            <input type="range" id="camera-sensitivity" min="0.2" max="3" step="0.1" value="1">
+            <label class="setting-label">Camera Mode</label>
+            <select id="camera-mode">
+              <option value="follow">Follow Camera</option>
+              <option value="free">Free Look</option>
+            </select>
+            <button id="camera-reset" class="settings-button">RESET CAMERA</button>
+          </section>
+
+          <section class="settings-section">
+            <h3>STEERING</h3>
+            <label class="setting-label">Steering Mode</label>
+            <select id="steering-mode">
+              <option value="wheel">Virtual Steering Wheel</option>
+              <option value="tilt">Phone Tilt</option>
+              <option value="buttons">Left / Right Buttons</option>
+            </select>
+            <label class="setting-label">Steering Sensitivity <span id="steering-sensitivity-value">1.0</span></label>
+            <input type="range" id="steering-sensitivity" min="0.2" max="3" step="0.1" value="1">
+            <button id="tilt-calibrate" class="settings-button">CALIBRATE TILT</button>
+          </section>
+
+          <section class="settings-section">
+            <h3>CONTROL CUSTOMIZATION</h3>
+            <p class="settings-description">Move controls and resize them to create your own layout.</p>
+            <button id="edit-controls" class="settings-button">EDIT CONTROL LAYOUT</button>
+            <button id="reset-controls" class="settings-button secondary">RESET CONTROL POSITIONS</button>
+            <label class="setting-label">Control Size <span id="control-size-value">100%</span></label>
+            <input type="range" id="control-size" min="70" max="140" step="5" value="100">
+          </section>
+
+          <section class="settings-section">
+            <h3>KEYBOARD CONTROLS</h3>
+            <div class="key-row"><span>Accelerate</span><button class="key-bind" data-action="gas">W</button></div>
+            <div class="key-row"><span>Brake</span><button class="key-bind" data-action="brake">S</button></div>
+            <div class="key-row"><span>Steer Left</span><button class="key-bind" data-action="left">A</button></div>
+            <div class="key-row"><span>Steer Right</span><button class="key-bind" data-action="right">D</button></div>
+            <div class="key-row"><span>Drift</span><button class="key-bind" data-action="drift">SPACE</button></div>
+            <div class="key-row"><span>Nitro</span><button class="key-bind" data-action="nitro">SHIFT</button></div>
+            <div class="key-row"><span>Reset Car</span><button class="key-bind" data-action="reset">R</button></div>
+          </section>
+        </div>
+
+        <div class="settings-footer">
+          <button id="settings-save" class="settings-button primary">SAVE SETTINGS</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="edit-hint">
+      DRAG TO MOVE • USE CORNER TO RESIZE
+      <button id="finish-edit">DONE</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
